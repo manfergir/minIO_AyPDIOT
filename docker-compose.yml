@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  minio:
+    image: minio/minio
+    container_name: minio-server
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: password123
+    command: server /data --console-address ":9001"
+
+  mc:
+    image: minio/mc
+    container_name: minio-client
+    depends_on:
+      - minio
+    volumes:
+      - ./datos:/ficheros-locales
+    entrypoint: >
+      /bin/sh -c "
+      echo 'Esperando a MinIO...';
+      sleep 5;
+      mc alias set mi-nube http://minio:9000 admin password123;
+      echo '---------------------------------------------------';
+      echo ' ENTORNO LISTO. Accede con: docker exec -it minio-client sh';
+      echo '---------------------------------------------------';
+      tail -f /dev/null"
